@@ -60,6 +60,7 @@ donor-split-audit locate-unresolved examples/assignments.tsv --require donor
 The locator reports missing identities. Use `audit` for crossing checks and the overall split decision. The locator includes no values or filenames. Keep the line numbers local if they could identify private rows. [Locator fields, pagination, and exit codes](docs/format.md#unresolved-assignments)
 
 - [scTab, CELLxGENE Census, and SpatialExperiment export recipes](integrations/README.md)
+- [Audit a scikit-learn split from its exported train and test rows](integrations/sklearn/README.md)
 - [Independent base R reproduction of the crossing witnesses](validation/README.md)
 
 ## Development
