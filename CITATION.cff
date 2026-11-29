@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this software to audit a benchmark split, cite the exact version."
+title: "Donor Split Audit"
+type: software
+version: 0.1.0
+license: MIT
+date-released: 2026-11-29
+authors:
+  - family-names: Patni
+    given-names: Vivaan
+    orcid: "https://orcid.org/0009-0005-1859-5107"
+repository-code: "https://github.com/vxxqv/donor-split-audit"
+url: "https://vxxqv.github.io/donor-split-audit/"

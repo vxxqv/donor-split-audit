@@ -1,0 +1,49 @@
+# Donor Split Audit
+
+Find a donor shared across train and test even when the exported sample and cell IDs differ. Donor Split Audit compares the final assignment table for each fold and records the exact source lines that support every crossing.
+
+[Documentation and browser example](https://vxxqv.github.io/donor-split-audit/) · [Release downloads](https://github.com/vxxqv/donor-split-audit/releases)
+
+## Install
+
+Python 3.11 or newer. The CLI has no runtime dependencies. Install the tagged source in a virtual environment.
+
+```sh
+git clone --branch v0.1.0 --depth 1 https://github.com/vxxqv/donor-split-audit.git
+cd donor-split-audit
+python -m pip install .
+donor-split-audit --version
+```
+
+## Run the example
+
+```sh
+donor-split-audit audit examples/assignments.tsv --report receipt.json
+donor-split-audit verify examples/assignments.tsv --report receipt.json
+```
+
+The first command returns **1** and writes the receipt. In the first synthetic fold, train and test both contain donor `D01` in `study-a`, even though no sample or cell crosses. Two other folds show different cases. One uses donor labels repeated in explicitly different studies and passes the donor check. One has unresolved donors and has incomplete coverage. The fourth has an observed section crossing as well as a donor crossing. See the [worked receipt](https://vxxqv.github.io/donor-split-audit/#viewer).
+
+## Audit the files you plan to release
+
+1. Export a UTF-8 TSV assignment file with `fold`, `role`, `study`, `donor`, `sample`, `section`, `cell`, and `label`. Supply stable identifiers and leave unavailable, unknown, or pooled identities blank in the canonical export.
+2. Select the levels your benchmark holds out. Repeat `--require` to hold out more than one level. Pick `--cell-scope study`, `sample`, or `section` to reflect how cell IDs were assigned.
+3. Inspect the report and keep the exact input bytes to verify it later. Run with `--counts-only` for a version that leaves out fold names, identity keys, filenames, labels, and source row numbers.
+
+```sh
+donor-split-audit audit assignments.tsv --require donor --require cell --cell-scope sample --report receipt.json
+```
+
+The audit checks intersections among every present partition pair of each fold. It uses the supplied study namespaces for identity comparison. The report describes repeated keys and label composition separately from crossings. Estimating performance inflation requires an independently evaluated benchmark. Review the [format and field boundaries](docs/format.md) before relying on the result.
+
+- [scTab, CELLxGENE Census, and SpatialExperiment export recipes](integrations/README.md)
+- [Independent base R reproduction of the crossing witnesses](validation/README.md)
+
+## Development
+
+```sh
+python -m pip install -e .
+python -m unittest discover -s tests -v
+```
+
+[License](LICENSE) · [Citation](CITATION.cff) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
