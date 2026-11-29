@@ -4,7 +4,7 @@
 
 Find a donor shared across train and test even when the exported sample and cell IDs differ. Donor Split Audit compares the final assignment table for each fold and records the exact source lines that support every crossing.
 
-[Documentation and browser example](https://vxxqv.github.io/donor-split-audit/) · [Release downloads](https://github.com/vxxqv/donor-split-audit/releases)
+[Documentation and browser example](https://vxxqv.github.io/donor-split-audit/) · [Release downloads](https://github.com/vxxqv/donor-split-audit/releases) · [v0.3.0 source archive](https://doi.org/10.5281/zenodo.24664330)
 
 ## Install
 
