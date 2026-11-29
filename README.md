@@ -1,6 +1,6 @@
 # Donor Split Audit
 
-[![CI](https://github.com/vxxqv/donor-split-audit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vxxqv/donor-split-audit/actions/workflows/ci.yml) [![Zenodo archive for v0.2.0](https://zenodo.org/badge/DOI/10.5281/zenodo.24663020.svg)](https://doi.org/10.5281/zenodo.24663020)
+[![CI](https://github.com/vxxqv/donor-split-audit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vxxqv/donor-split-audit/actions/workflows/ci.yml) [![Versioned Zenodo archives](https://zenodo.org/badge/DOI/10.5281/zenodo.24660679.svg)](https://doi.org/10.5281/zenodo.24660679)
 
 Find a donor shared across train and test even when the exported sample and cell IDs differ. Donor Split Audit compares the final assignment table for each fold and records the exact source lines that support every crossing.
 
@@ -11,7 +11,7 @@ Find a donor shared across train and test even when the exported sample and cell
 Python 3.11 or newer. The CLI has no runtime dependencies. Install the tagged source in a virtual environment.
 
 ```sh
-git clone --branch v0.2.0 --depth 1 https://github.com/vxxqv/donor-split-audit.git
+git clone --branch v0.3.0 --depth 1 https://github.com/vxxqv/donor-split-audit.git
 cd donor-split-audit
 python -m pip install .
 donor-split-audit --version
@@ -51,7 +51,7 @@ The synthetic audit returns **1**. One fold shares a linked donor across studies
 
 ## Locate unresolved assignments
 
-Use `locate-unresolved` with the same required levels and cell scope as your audit. The command prints the physical TSV line and the names of missing fields for each matching row. The example finds missing donors on lines 14, 15, and 16.
+Use `locate-unresolved` with the same required levels, cell scope, and crosswalk as your audit. The command prints the physical TSV line and the names of missing fields for each matching row. The example finds missing donors on lines 14, 15, and 16.
 
 ```sh
 donor-split-audit locate-unresolved examples/assignments.tsv --require donor

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Check donor overlap across explicitly linked study exports with `--donor-crosswalk`.
+- Record missing and unmapped donor rows separately and replay receipts against both original input files.
+- Open version 1 and 2 receipts in the browser viewer and compare a synthetic cross-study example.
+
 ## 0.2.0
 
 - Add `locate-unresolved` to find the physical lines and missing fields that leave required identities unresolved. The output includes no identity values.
