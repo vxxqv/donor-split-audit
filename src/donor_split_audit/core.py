@@ -1,0 +1,174 @@
+"""Compare exported identities across the partitions of each declared fold."""
+
+from collections import Counter, defaultdict
+from dataclasses import dataclass, field
+
+SCHEMA_VERSION = 1
+COLUMNS = ("fold", "role", "study", "donor", "sample", "section", "cell", "label")
+ROLES = ("train", "validation", "test")
+LEVELS = ("donor", "sample", "section", "cell")
+CELL_SCOPES = ("study", "sample", "section")
+
+
+class AuditError(ValueError):
+    """Input or policy fails the documented contract."""
+
+
+@dataclass(frozen=True, slots=True)
+class Policy:
+    required_levels: tuple[str, ...] = ("donor",)
+    cell_scope: str = "sample"
+
+    def __post_init__(self):
+        if not self.required_levels or any(level not in LEVELS for level in self.required_levels):
+            raise AuditError("required levels must be selected from donor, sample, section, and cell")
+        if len(set(self.required_levels)) != len(self.required_levels):
+            raise AuditError("required levels must be unique")
+        if self.cell_scope not in CELL_SCOPES:
+            raise AuditError("cell scope must be study, sample, or section")
+
+
+@dataclass(frozen=True, slots=True)
+class SplitRow:
+    line: int
+    fold: str
+    role: str
+    study: str
+    donor: str
+    sample: str
+    section: str
+    cell: str
+    label: str
+
+    def identities(self, cell_scope):
+        study = (self.study,)
+        donor = (*study, self.donor) if self.donor else None
+        sample = (*study, self.sample) if self.sample else None
+        section = (*sample, self.section) if sample and self.section else None
+        parent = {"study": study, "sample": sample, "section": section}[cell_scope]
+        cell = (*parent, self.cell) if parent and self.cell else None
+        return donor, sample, section, cell
+
+
+@dataclass(slots=True)
+class Observation:
+    first_line: int
+    rows: int = 1
+
+    def witness(self, role):
+        return {"role": role, "first_line": self.first_line, "rows": self.rows}
+
+
+@dataclass(slots=True)
+class Fold:
+    rows: Counter = field(default_factory=Counter)
+    unresolved: dict = field(default_factory=lambda: defaultdict(Counter))
+    groups: dict = field(default_factory=lambda: defaultdict(dict))
+    labels: dict = field(default_factory=lambda: defaultdict(Counter))
+
+    def add(self, row, policy):
+        self.rows[row.role] += 1
+        self.labels[row.role][row.label] += 1
+        for level, identity in zip(LEVELS, row.identities(policy.cell_scope), strict=True):
+            if identity is None:
+                self.unresolved[level][row.role] += 1
+                continue
+            by_role = self.groups[level].setdefault(identity, {})
+            observation = by_role.get(row.role)
+            if observation is None:
+                by_role[row.role] = Observation(row.line)
+            else:
+                observation.rows += 1
+
+    def summarize_level(self, level, counts_only):
+        distinct = Counter()
+        repeated = Counter()
+        repeated_rows = Counter()
+        crossing_count = 0
+        crossings = []
+        groups = self.groups[level]
+        identities = groups if counts_only else sorted(groups)
+        for identity in identities:
+            by_role = groups[identity]
+            for role, observation in by_role.items():
+                distinct[role] += 1
+                if observation.rows > 1:
+                    repeated[role] += 1
+                    repeated_rows[role] += observation.rows - 1
+            if len(by_role) > 1:
+                crossing_count += 1
+                if not counts_only:
+                    crossings.append({
+                        "key": list(identity),
+                        "witnesses": [by_role[role].witness(role) for role in ROLES if role in by_role],
+                    })
+        unresolved = self.unresolved[level]
+        status = "crossing_found" if crossing_count else (
+            "incomplete" if unresolved else "no_crossing_observed"
+        )
+        result = {
+            "status": status,
+            "crossing_keys": crossing_count,
+            "partitions": {
+                role: {
+                    "resolved_rows": self.rows[role] - unresolved[role],
+                    "unresolved_rows": unresolved[role],
+                    "distinct_keys": distinct[role],
+                    "repeated_keys": repeated[role],
+                    "additional_rows_for_repeated_keys": repeated_rows[role],
+                }
+                for role in ROLES if self.rows[role]
+            },
+        }
+        if not counts_only:
+            result["crossings"] = crossings
+        return result
+
+    def summarize(self, policy, counts_only):
+        levels = {level: self.summarize_level(level, counts_only) for level in LEVELS}
+        expected = [levels[level]["status"] for level in policy.required_levels]
+        status = "blocked" if "crossing_found" in expected else (
+            "incomplete" if "incomplete" in expected else "eligible"
+        )
+        partitions = {}
+        for role in ROLES:
+            if not self.rows[role]:
+                continue
+            labels = self.labels[role]
+            partitions[role] = {"rows": self.rows[role], "unlabelled_rows": labels[""]}
+            if not counts_only:
+                partitions[role]["label_row_counts"] = dict(sorted(
+                    (label, count) for label, count in labels.items() if label
+                ))
+        return {"status": status, "partitions": partitions, "levels": levels}
+
+
+def audit(rows, policy, *, counts_only=False):
+    """Return fold evidence in lexical order, with train and test required in every fold."""
+    folds = {}
+    for row in rows:
+        if row.fold not in folds:
+            folds[row.fold] = Fold()
+        folds[row.fold].add(row, policy)
+    if not folds:
+        raise AuditError("the export contains no split assignments")
+    reports = {}
+    for index, (fold, state) in enumerate(sorted(folds.items()), start=1):
+        if not state.rows["train"] or not state.rows["test"]:
+            raise AuditError(f"fold {fold!r} requires at least one train row and one test row")
+        display_name = f"fold-{index}" if counts_only else fold
+        reports[display_name] = state.summarize(policy, counts_only)
+    statuses = [report["status"] for report in reports.values()]
+    return {
+        "format_version": SCHEMA_VERSION,
+        "mode": "counts_only" if counts_only else "detailed",
+        "status": "blocked" if "blocked" in statuses else (
+            "incomplete" if "incomplete" in statuses else "eligible"
+        ),
+        "policy": {
+            "required_levels": list(policy.required_levels),
+            "cell_scope": policy.cell_scope,
+            "comparisons": "all present partition pairs within each fold",
+        },
+        "folds": reports,
+    }
