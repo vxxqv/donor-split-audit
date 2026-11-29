@@ -51,6 +51,10 @@ Use `--sample-column sample_name` for the legacy field, `--cell-column` for a di
 
 Both adapters accept a CSV input with `--delimiter comma`. The scTab sample map remains TSV. Pre-existing blank donors stay blank. Use `--unknown-donor` once for each additional exact source token you want to represent as unresolved. The adapter validates mapping uniqueness, required fields, and literal output field limits before emitting any TSV. Repeated input observations remain visible for the audit. The converters preserve spelling and source row order.
 
+## scikit-learn cross-validation
+
+The [worked scikit-learn handoff](sklearn/README.md) exports the actual train and test indices from `KFold` and `GroupKFold` over the same synthetic rows. Replay both audits to see the split that crosses donors and the split with complete, separate donor groups.
+
 ## Assemble an audit export
 
 Convert each partition with its original fold and role. Combine the converted files in a fixed order, preserving a single header. This script runs on Windows, macOS, and Linux from the directory with the three canonical TSVs. It keeps the exact converted row bytes and uses one line ending between files.
