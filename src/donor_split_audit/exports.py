@@ -4,7 +4,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
-from .core import AuditError, COLUMNS, ROLES, SplitRow, audit
+from .core import AuditError, COLUMNS, ROLES, SplitRow, audit, locate_unresolved
 
 MAX_BYTES = 64 * 1024 * 1024
 MAX_RECORDS = 250_000
@@ -64,6 +64,22 @@ def read_rows(source, digest, byte_count):
 
 def build_receipt(path, policy, *, counts_only=False):
     """Audit bytes from one stable open file and record their digest."""
+    receipt = read_export(path, lambda rows: audit(rows, policy, counts_only=counts_only))
+    if not counts_only:
+        receipt["source"]["filename"] = Path(path).name
+    return receipt
+
+
+def build_locator(path, policy, *, from_line, max_rows):
+    """Locate unresolved identities in the same validated export used by the auditor."""
+    if not 2 <= from_line <= MAX_RECORDS + 1:
+        raise AuditError(f"--from-line must be between 2 and {MAX_RECORDS + 1}")
+    if not 1 <= max_rows <= 1000:
+        raise AuditError("--max-rows must be between 1 and 1000")
+    return read_export(path, lambda rows: locate_unresolved(rows, policy, from_line=from_line, max_rows=max_rows))
+
+
+def read_export(path, analyze):
     path = Path(path)
     if not path.is_file():
         raise AuditError("the input must be a regular TSV file")
@@ -72,11 +88,9 @@ def build_receipt(path, policy, *, counts_only=False):
     digest = sha256()
     byte_count = [0]
     with path.open("rb") as source:
-        receipt = audit(read_rows(source, digest, byte_count), policy, counts_only=counts_only)
-    receipt["source"] = {"sha256": digest.hexdigest(), "bytes": byte_count[0]}
-    if not counts_only:
-        receipt["source"]["filename"] = path.name
-    return receipt
+        report = analyze(read_rows(source, digest, byte_count))
+    report["source"] = {"sha256": digest.hexdigest(), "bytes": byte_count[0]}
+    return report
 
 
 def render_receipt(receipt):

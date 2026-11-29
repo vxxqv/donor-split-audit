@@ -8,6 +8,8 @@ COLUMNS = ("fold", "role", "study", "donor", "sample", "section", "cell", "label
 ROLES = ("train", "validation", "test")
 LEVELS = ("donor", "sample", "section", "cell")
 CELL_SCOPES = ("study", "sample", "section")
+IDENTITY_FIELDS = {"donor": ("donor",), "sample": ("sample",), "section": ("sample", "section")}
+CELL_FIELDS = {"study": ("cell",), "sample": ("sample", "cell"), "section": ("sample", "section", "cell")}
 
 
 class AuditError(ValueError):
@@ -154,8 +156,7 @@ def audit(rows, policy, *, counts_only=False):
         raise AuditError("the export contains no split assignments")
     reports = {}
     for index, (fold, state) in enumerate(sorted(folds.items()), start=1):
-        if not state.rows["train"] or not state.rows["test"]:
-            raise AuditError(f"fold {fold!r} requires at least one train row and one test row")
+        require_train_and_test(fold, state.rows)
         display_name = f"fold-{index}" if counts_only else fold
         reports[display_name] = state.summarize(policy, counts_only)
     statuses = [report["status"] for report in reports.values()]
@@ -171,4 +172,50 @@ def audit(rows, policy, *, counts_only=False):
             "comparisons": "all present partition pairs within each fold",
         },
         "folds": reports,
+    }
+
+
+def require_train_and_test(fold, roles):
+    if "train" not in roles or "test" not in roles:
+        raise AuditError(f"fold {fold!r} requires at least one train row and one test row")
+
+
+def locate_unresolved(rows, policy, *, from_line, max_rows):
+    """Find source lines with unresolved required identities without collecting identity values."""
+    counts = dict.fromkeys(policy.required_levels, 0)
+    fields = {**IDENTITY_FIELDS, "cell": CELL_FIELDS[policy.cell_scope]}
+    roles = defaultdict(set)
+    unresolved_rows = 0
+    locations = []
+    next_from_line = None
+    for row in rows:
+        roles[row.fold].add(row.role)
+        missing = {}
+        for level, identity in zip(LEVELS, row.identities(policy.cell_scope), strict=True):
+            if level in counts and identity is None:
+                counts[level] += 1
+                missing[level] = [field for field in fields[level] if not getattr(row, field)]
+        if not missing:
+            continue
+        unresolved_rows += 1
+        if row.line < from_line:
+            continue
+        if len(locations) < max_rows:
+            locations.append({"line": row.line, "missing_fields": missing})
+        elif next_from_line is None:
+            next_from_line = row.line
+
+    if not roles:
+        raise AuditError("the export contains no split assignments")
+    for fold, partitions in sorted(roles.items()):
+        require_train_and_test(fold, partitions)
+    return {
+        "kind": "unresolved-assignments",
+        "format_version": 1,
+        "required_levels": list(policy.required_levels),
+        "cell_scope": policy.cell_scope,
+        "unresolved_rows": unresolved_rows,
+        "unresolved_by_level": counts,
+        "locations": locations,
+        "next_from_line": next_from_line,
     }

@@ -17,7 +17,7 @@ The first physical line contains the eight named fields below, in any order. Sep
 
 All values are compared exactly, including case and leading zeros. The same donor or sample label in different studies represents different keys. If identities are actually comparable across study exports, resolve them using a documented permitted crosswalk before preparing the TSV. Empty fields are the only unresolved marker at this layer. Source-specific placeholders should be normalized during export.
 
-V0.1 accepts up to 64 MiB, 250,000 records, 200 folds, 8,192 bytes per line, and 512 characters per field. Large collections can be audited fold by fold. Keep all partitions of each fold together. Use `--counts-only` to reduce receipt size for dense crossings.
+The CLI accepts up to 64 MiB, 250,000 records, 200 folds, 8,192 bytes per line, and 512 characters per field. Large collections can be audited fold by fold. Keep all partitions of each fold together. Use `--counts-only` to reduce receipt size for dense crossings.
 
 ## Receipt
 
@@ -32,3 +32,13 @@ The report's required levels determine the status.
 | `incomplete` | No crossing was found at a required level, and at least one required identity remained unresolved | 1 |
 
 An input, output, or receipt mismatch returns 2. Verification regenerates and compares the exact canonical receipt. A blocked or incomplete receipt can still verify. A detailed replay needs the same basename, data bytes and policy. Counts-only keeps source size, checksum and aggregated counts. Review those before sharing, especially for small private cohorts. The browser viewer processes loaded files locally.
+
+## Unresolved assignments
+
+`locate-unresolved` prints a separate JSON document with `kind` set to `unresolved-assignments` and `format_version` set to `1`. Use the audit's `--require` and `--cell-scope` settings to identify the same unresolved rows. Metadata values, filenames, and fold names are omitted. The source SHA-256 and byte size identify the exact input.
+
+- `unresolved_rows` counts all input rows unresolved at one or more required levels. `unresolved_by_level` counts each required level independently, so a row can count toward several levels.
+- `locations` contains physical line numbers, including line 1 as the header, and the names of blank fields blocking each required identity. A cell under section scope needs a sample, section, and cell ID.
+- `--max-rows` defaults to 100 and caps the page at 1,000 rows. If `next_from_line` is set, pass it to `--from-line` with the same input and policy to get the next page. Totals always cover the whole input.
+
+The command exits `0` if all required identities resolve and `1` if any are unresolved, even when the requested page is empty. An invalid input or invocation exits `2` without a locator report. Run `audit` to check for crossings.
