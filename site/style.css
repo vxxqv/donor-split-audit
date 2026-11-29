@@ -79,6 +79,7 @@ button:disabled { opacity: .48; cursor: default; }
 #fold-verdict { color: var(--muted); font-size: .84rem; }
 #fold-verdict .verdict { margin-right: .35rem; }
 #identity-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid var(--line); }
+#identity-tabs[data-linked] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 #identity-tabs button { border: 0; border-radius: 0; padding-inline: .25rem; }
 #identity-tabs button + button { border-inline-start: 1px solid var(--line); }
 #identity-tabs button[aria-selected="true"] { background: var(--plum); color: var(--paper); }

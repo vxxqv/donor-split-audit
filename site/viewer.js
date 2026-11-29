@@ -3,6 +3,8 @@
 const MAX_BYTES = 32 * 1024 * 1024;
 const PAGE_SIZE = 12;
 const levels = { donor: "Donor", sample: "Sample", section: "Section", cell: "Cell" };
+const linkedLevel = "linked_donor";
+const allLevels = { ...levels, [linkedLevel]: "Linked donor" };
 const roles = { train: "Train", validation: "Validation", test: "Test" };
 const verdicts = { blocked: "Blocked", incomplete: "Incomplete", eligible: "Eligible" };
 const findings = { crossing_found: "Crossing found", incomplete: "Incomplete", no_crossing_observed: "No crossing observed" };
@@ -12,6 +14,10 @@ const metrics = [
   ["distinct_keys", "Distinct identities"],
   ["repeated_keys", "Repeated identities"],
   ["additional_rows_for_repeated_keys", "Extra repeat rows"],
+];
+const linkMetrics = [
+  ["missing_donor_rows", "Rows with no donor ID"],
+  ["unmapped_donor_rows", "Rows without a crosswalk entry"],
 ];
 const count = new Intl.NumberFormat("en");
 const el = (id) => document.getElementById(id);
@@ -52,8 +58,9 @@ function readStatus(value, choices) {
   return value;
 }
 
-function readCrossing(value) {
-  if (!Array.isArray(value?.key) || value.key.length < 2 || !Array.isArray(value.witnesses) ||
+function readCrossing(value, level) {
+  const validKey = Array.isArray(value?.key) && (level === linkedLevel ? value.key.length === 1 : value.key.length >= 2);
+  if (!validKey || !Array.isArray(value.witnesses) ||
       value.witnesses.length < 2 || value.witnesses.length > 3) {
     throw new Error("A crossing is missing its identity key or witnesses.");
   }
@@ -68,7 +75,7 @@ function readCrossing(value) {
   };
 }
 
-function readFold(report, detailed) {
+function readFold(report, detailed, levelNames) {
   const fold = record(report);
   const partitions = record(fold.partitions);
   const roleKeys = Object.keys(roles).filter((role) => Object.hasOwn(partitions, role));
@@ -87,23 +94,33 @@ function readFold(report, detailed) {
     }
   }
   const detail = record(fold.levels);
-  for (const level of Object.keys(levels)) {
+  for (const level of levelNames) {
     const item = record(detail[level]);
     readStatus(item.status, findings);
     quantity(item.crossing_keys);
     const coverage = record(item.partitions);
+    const expectedMetrics = level === linkedLevel ? [...metrics, ...linkMetrics] : metrics;
     for (const role of roleKeys) {
-      for (const [key] of metrics) quantity(coverage[role]?.[key]);
+      for (const [key] of expectedMetrics) quantity(coverage[role]?.[key]);
     }
     if (detailed) {
       if (!Array.isArray(item.crossings) || item.crossings.length !== item.crossing_keys) {
         throw new Error("The detailed receipt is missing crossing witnesses.");
       }
-      item.crossings = item.crossings.map(readCrossing);
+      item.crossings = item.crossings.map((crossing) => readCrossing(crossing, level));
     }
   }
   readStatus(fold.status, verdicts);
   return { fold, roleKeys };
+}
+
+function sourceRecord(source) {
+  source = record(source);
+  if (typeof source.sha256 !== "string" || !/^[0-9a-f]{64}$/u.test(source.sha256)) {
+    throw new Error("The receipt is missing an input SHA-256 fingerprint.");
+  }
+  quantity(source.bytes);
+  return source;
 }
 
 function readReport(payload) {
@@ -113,12 +130,15 @@ function readReport(payload) {
   } catch {
     throw new Error("This file is not valid JSON.");
   }
-  if (value?.format_version !== 1 || !["detailed", "counts_only"].includes(value.mode)) {
-    throw new Error("Expected a Donor Split Audit version 1 receipt.");
+  if (![1, 2].includes(value?.format_version) || !["detailed", "counts_only"].includes(value.mode)) {
+    throw new Error("Expected a Donor Split Audit receipt in format version 1 or 2.");
   }
+  const crosswalk = value.format_version === 2 ? sourceRecord(value.donor_crosswalk) : null;
+  if (crosswalk) quantity(crosswalk.entries);
+  const levelNames = Object.keys(crosswalk ? allLevels : levels);
   const policy = record(value.policy);
   if (!Array.isArray(policy.required_levels) || !policy.required_levels.length ||
-      !policy.required_levels.every((level) => Object.hasOwn(levels, level)) ||
+      !policy.required_levels.every((level) => levelNames.includes(level)) ||
       !["study", "sample", "section"].includes(policy.cell_scope)) {
     throw new Error("The split policy is missing a required level or a valid cell scope.");
   }
@@ -128,15 +148,10 @@ function readReport(payload) {
     if (!detailed && !/^fold-[1-9][0-9]*$/u.test(name)) {
       throw new Error("Counts-only receipts use numbered fold names.");
     }
-    return { name: text(name), ...readFold(fold, detailed) };
+    return { name: text(name), ...readFold(fold, detailed, levelNames) };
   });
   if (!folds.length) throw new Error("The receipt has no fold records.");
-  const source = record(value.source);
-  if (typeof source.sha256 !== "string" || !/^[0-9a-f]{64}$/u.test(source.sha256)) {
-    throw new Error("The receipt is missing its export SHA-256 fingerprint.");
-  }
-  quantity(source.bytes);
-  return { policy, detailed, status: value.status, folds, source };
+  return { policy, detailed, status: value.status, folds, source: sourceRecord(value.source), crosswalk };
 }
 
 function verdict(node, status, names) {
@@ -158,7 +173,8 @@ function showCoverage(item, roleKeys) {
   }
   header.append(partitions);
   const body = make("tbody");
-  for (const [key, label] of metrics) {
+  const visibleMetrics = levelKey === linkedLevel ? [...metrics, ...linkMetrics] : metrics;
+  for (const [key, label] of visibleMetrics) {
     const row = make("tr");
     const heading = make("th", label);
     heading.scope = "row";
@@ -222,7 +238,7 @@ function showLevel() {
   const selected = currentFold();
   if (!selected) return;
   const item = selected.fold.levels[levelKey];
-  el("level-heading").textContent = `${levels[levelKey]} coverage`;
+  el("level-heading").textContent = `${allLevels[levelKey]} coverage`;
   el("level-note").textContent = active.policy.required_levels.includes(levelKey)
     ? "Required by this split policy."
     : "Reported for context.";
@@ -282,7 +298,7 @@ function showReport(report, source) {
   el("viewer-source").textContent = source;
   el("report-status").hidden = false;
   verdict(el("report-status"), report.status, verdicts);
-  el("required-levels").textContent = report.policy.required_levels.map((key) => levels[key]).join(", ");
+  el("required-levels").textContent = report.policy.required_levels.map((key) => allLevels[key]).join(", ");
   el("cell-scope").textContent = report.policy.cell_scope === "study" ? "Study" : levels[report.policy.cell_scope];
   el("report-mode").textContent = report.detailed ? "Detailed" : "Counts only";
   el("counts-note").hidden = report.detailed;
@@ -297,11 +313,20 @@ function showReport(report, source) {
   select.selectedIndex = Math.max(0, matchingVerdict);
   const evidence = [["SHA-256", report.source.sha256], ["Bytes", count.format(report.source.bytes)]];
   if (report.detailed && typeof report.source.filename === "string") evidence.unshift(["Export", report.source.filename]);
+  if (report.crosswalk) {
+    evidence.push(["Crosswalk SHA-256", report.crosswalk.sha256],
+      ["Crosswalk entries", count.format(report.crosswalk.entries)], ["Crosswalk bytes", count.format(report.crosswalk.bytes)]);
+  }
   el("fingerprint").replaceChildren(...evidence.flatMap(([key, value]) => [make("dt", key), make("dd", value)]));
+  el("tab-linked-donor").hidden = !report.crosswalk;
+  el("identity-tabs").toggleAttribute("data-linked", Boolean(report.crosswalk));
   for (const details of document.querySelectorAll(".footnote")) details.open = false;
   el("report").hidden = false;
   el("viewer-empty").hidden = true;
-  levelKey = report.policy.required_levels[0];
+  const linkedFinding = currentFold().fold.levels[linkedLevel];
+  levelKey = linkedFinding?.status === "crossing_found" && report.policy.required_levels.includes(linkedLevel)
+    ? linkedLevel
+    : report.policy.required_levels[0];
   showFold();
 }
 
@@ -327,33 +352,34 @@ el("receipt-file").addEventListener("change", async (event) => {
   }
 });
 
-async function loadExample(initial = false) {
+async function loadExample(initial = false, crosswalk = false) {
   const request = ++loadVersion;
-  el("open-example").disabled = true;
   notice();
   try {
-    const response = await fetch("./examples/report.json", { credentials: "omit" });
+    const path = crosswalk ? "./examples/report-crosswalk.json" : "./examples/report.json";
+    const response = await fetch(path, { credentials: "omit" });
     if (!response.ok) throw new Error("Example unavailable");
     const report = readReport(await response.text());
-    if (request === loadVersion) showReport(report, "Worked example · synthetic benchmark splits");
+    if (request === loadVersion) showReport(report, crosswalk
+      ? "Cross-study example · synthetic donor links" : "Worked example · synthetic benchmark splits");
   } catch {
     if (request === loadVersion && !initial) notice("The worked example could not be opened. Choose a local receipt to continue.", true);
-  } finally {
-    el("open-example").disabled = false;
   }
 }
 
 el("open-example").addEventListener("click", () => loadExample());
+el("open-crosswalk-example").addEventListener("click", () => loadExample(false, true));
 el("fold-select").addEventListener("change", showFold);
 for (const tab of tabs) tab.addEventListener("click", () => selectLevel(tab.dataset.level));
 el("identity-tabs").addEventListener("keydown", (event) => {
-  const index = tabs.indexOf(event.target);
+  const visibleTabs = tabs.filter((tab) => !tab.hidden);
+  const index = visibleTabs.indexOf(event.target);
   if (index < 0) return;
-  const keys = { ArrowLeft: -1, ArrowRight: 1, Home: -index, End: tabs.length - index - 1 };
+  const keys = { ArrowLeft: -1, ArrowRight: 1, Home: -index, End: visibleTabs.length - index - 1 };
   if (!Object.hasOwn(keys, event.key)) return;
   event.preventDefault();
-  const next = (index + keys[event.key] + tabs.length) % tabs.length;
-  selectLevel(tabs[next].dataset.level, true);
+  const next = (index + keys[event.key] + visibleTabs.length) % visibleTabs.length;
+  selectLevel(visibleTabs[next].dataset.level, true);
 });
 el("previous").addEventListener("click", () => { pageIndex -= 1; showLevel(); });
 el("next").addEventListener("click", () => { pageIndex += 1; showLevel(); });

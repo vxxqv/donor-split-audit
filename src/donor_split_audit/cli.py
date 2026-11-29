@@ -8,7 +8,7 @@ import sys
 import tempfile
 
 from . import __version__
-from .core import AuditError, CELL_SCOPES, LEVELS, Policy
+from .core import AuditError, CELL_SCOPES, CROSSWALK_SCHEMA_VERSION, LEVELS_WITH_CROSSWALK, LINKED_DONOR, Policy
 from .exports import MAX_REPORT_BYTES, build_locator, build_receipt, render_receipt
 
 
@@ -25,11 +25,14 @@ def parser():
     locate.add_argument("--from-line", type=int, default=2, help="first physical line to include (default 2)")
     locate.add_argument("--max-rows", type=int, default=100, help="rows per page (default 100, maximum 1000)")
     for command in (check, locate):
-        command.add_argument("--require", choices=LEVELS, action="append", help="required level, repeatable (default donor)")
+        command.add_argument("--require", choices=LEVELS_WITH_CROSSWALK, action="append",
+                             help="required level, repeatable (defaults to donor and linked_donor when a crosswalk is supplied)")
         command.add_argument("--cell-scope", choices=CELL_SCOPES, default="sample")
     replay = commands.add_parser("verify", help="replay an audit against the exact export")
     replay.add_argument("export", type=Path)
     replay.add_argument("--report", required=True, type=Path)
+    for command in (check, locate, replay):
+        command.add_argument("--donor-crosswalk", type=Path, help="TSV with study, donor, and canonical_donor columns")
     return root
 
 
@@ -45,13 +48,19 @@ def replace_receipt(destination, rendered):
             path.unlink(missing_ok=True)
 
 
+def declared_policy(args):
+    default_levels = ("donor", LINKED_DONOR) if args.donor_crosswalk is not None else ("donor",)
+    return Policy(tuple(args.require) if args.require else default_levels, args.cell_scope)
+
+
 def run_audit(args):
-    policy = Policy(tuple(args.require or ["donor"]), args.cell_scope)
-    if args.report.resolve() == args.export.resolve() or (
-        args.report.exists() and args.export.exists() and args.report.samefile(args.export)
-    ):
-        raise AuditError("the report must not overwrite the input")
-    report = build_receipt(args.export, policy, counts_only=args.counts_only)
+    policy = declared_policy(args)
+    for path in (args.export, args.donor_crosswalk):
+        if path is not None and (args.report.resolve() == path.resolve() or (
+            args.report.exists() and path.exists() and args.report.samefile(path)
+        )):
+            raise AuditError("the report must not overwrite an input file")
+    report = build_receipt(args.export, policy, counts_only=args.counts_only, donor_crosswalk=args.donor_crosswalk)
     replace_receipt(args.report, render_receipt(report))
     print(f"{report['status']}: {len(report['folds'])} fold(s). Receipt: {args.report}")
     return 0 if report["status"] == "eligible" else 1
@@ -76,7 +85,12 @@ def verify(args):
             raise AuditError("the report has an unknown mode")
     except (KeyError, TypeError, json.JSONDecodeError, UnicodeDecodeError, RecursionError) as error:
         raise AuditError("the report cannot be read as a Donor Split Audit receipt") from error
-    actual = build_receipt(args.export, policy, counts_only=mode == "counts_only")
+    uses_crosswalk = report.get("format_version") == CROSSWALK_SCHEMA_VERSION
+    if uses_crosswalk and args.donor_crosswalk is None:
+        raise AuditError("this receipt requires the original --donor-crosswalk file")
+    if not uses_crosswalk and args.donor_crosswalk is not None:
+        raise AuditError("this receipt was created without a donor crosswalk")
+    actual = build_receipt(args.export, policy, counts_only=mode == "counts_only", donor_crosswalk=args.donor_crosswalk)
     if original != render_receipt(actual):
         raise AuditError("the report differs from the canonical replay for this export and policy")
     print(f"Verified {len(actual['folds'])} fold(s): {actual['status']}.")
@@ -84,8 +98,9 @@ def verify(args):
 
 
 def run_locator(args):
-    policy = Policy(tuple(args.require or ["donor"]), args.cell_scope)
-    report = build_locator(args.export, policy, from_line=args.from_line, max_rows=args.max_rows)
+    policy = declared_policy(args)
+    report = build_locator(args.export, policy, from_line=args.from_line, max_rows=args.max_rows,
+                           donor_crosswalk=args.donor_crosswalk)
     print(json.dumps(report, indent=2))
     return 1 if report["unresolved_rows"] else 0
 

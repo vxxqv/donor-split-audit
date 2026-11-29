@@ -29,6 +29,7 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: python -m unittest discover -s integrations -v
       - run: donor-split-audit verify examples/assignments.tsv --report site/examples/report.json
+      - run: donor-split-audit verify examples/cross-study-assignments.tsv --donor-crosswalk examples/donor-crosswalk.tsv --report site/examples/report-crosswalk.json
 
   r-reference:
     runs-on: ubuntu-latest
@@ -45,3 +46,19 @@ jobs:
           r-version: release
       - run: Rscript --vanilla validation/reference.R examples/assignments.tsv reference.tsv
       - run: python validation/check_reference.py reference.tsv site/examples/report.json
+      - run: python -m pip install .
+      - run: python validation/check_crosswalk_reference.py
+
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - run: python -m pip install . playwright==1.65.2
+      - run: python -m playwright install --with-deps chromium
+      - run: python -B -m unittest discover -s integrations/browser -v

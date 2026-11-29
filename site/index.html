@@ -31,6 +31,7 @@
         <button type="button" id="open-report" aria-describedby="privacy-note">Open local receipt</button>
         <input hidden id="receipt-file" type="file" accept=".json,application/json">
         <button type="button" id="open-example" class="quiet">Load example</button>
+        <button type="button" id="open-crosswalk-example" class="quiet">Load cross-study example</button>
       </div>
     </section>
 
@@ -64,6 +65,7 @@
 
         <div id="identity-tabs" role="tablist" aria-label="Identity level">
           <button type="button" id="tab-donor" role="tab" aria-selected="true" aria-controls="level-details" data-level="donor">Donor</button>
+          <button type="button" id="tab-linked-donor" role="tab" aria-selected="false" aria-controls="level-details" data-level="linked_donor" tabindex="-1" hidden>Linked donor</button>
           <button type="button" id="tab-sample" role="tab" aria-selected="false" aria-controls="level-details" data-level="sample" tabindex="-1">Sample</button>
           <button type="button" id="tab-section" role="tab" aria-selected="false" aria-controls="level-details" data-level="section" tabindex="-1">Section</button>
           <button type="button" id="tab-cell" role="tab" aria-selected="false" aria-controls="level-details" data-level="cell" tabindex="-1">Cell</button>
@@ -97,7 +99,7 @@
           <div id="label-coverage"></div>
         </details>
         <details class="footnote">
-          <summary>Export fingerprint</summary>
+          <summary>Input fingerprints</summary>
           <dl id="fingerprint"></dl>
         </details>
       </div>
@@ -111,7 +113,7 @@
       <div class="guide-steps">
         <section aria-labelledby="install-title">
           <h3 id="install-title">Install the CLI</h3>
-          <p>Use Python 3.11 or newer. Download the wheel from the <a href="https://github.com/vxxqv/donor-split-audit/releases/tag/v0.2.0">v0.2.0 release</a> and install it with <code>python -m pip install</code>. From the <a href="https://doi.org/10.5281/zenodo.24663020">archived source and examples</a>, run:</p>
+          <p>Use Python 3.11 or newer. Download the wheel from the <a href="https://github.com/vxxqv/donor-split-audit/releases/latest">latest release</a> and install it with <code>python -m pip install</code>. From the <a href="https://doi.org/10.5281/zenodo.24660679">archived source and examples</a>, run:</p>
           <pre><code>python -m pip install .</code></pre>
         </section>
         <section aria-labelledby="audit-title">
@@ -119,6 +121,12 @@
           <p>The TSV header contains <code>fold</code>, <code>role</code>, <code>study</code>, <code>donor</code>, <code>sample</code>, <code>section</code>, <code>cell</code>, and <code>label</code>. Use a blank field for an unresolved value. Each fold needs train and test rows.</p>
           <pre><code>donor-split-audit audit examples/assignments.tsv --report receipt.json --require donor</code></pre>
           <p>Repeat <code>--require</code> to check additional levels. Use <code>--cell-scope</code> to define the cell ID namespace as study, sample, or section. The default is sample.</p>
+        </section>
+        <section aria-labelledby="crosswalk-title">
+          <h3 id="crosswalk-title">Check links between studies</h3>
+          <p>When two approved study exports use different labels for the same donor, supply a TSV with <code>study</code>, <code>donor</code>, and <code>canonical_donor</code>. The audit records linked donors as a separate identity level. Study namespaces still apply to the original donor, sample, section, and cell checks.</p>
+          <pre><code>donor-split-audit audit examples/cross-study-assignments.tsv --donor-crosswalk examples/donor-crosswalk.tsv --report linked.json</code></pre>
+          <p>Use <code>--donor-crosswalk</code> with the same mapping for verification. An unmapped donor leaves the linked level incomplete unless that level already contains a crossing.</p>
         </section>
         <section aria-labelledby="replay-title">
           <h3 id="replay-title">Replay a receipt</h3>
@@ -128,12 +136,12 @@
         <section aria-labelledby="decision-title">
           <h3 id="decision-title">Read the split decision</h3>
           <p><strong>Blocked</strong> means a required identity level crossed partitions. <strong>Incomplete</strong> means a required level has unresolved identities and no known crossing. <strong>Eligible</strong> means the required levels are fully resolved with no crossings observed under the supplied namespaces.</p>
-          <p>Audit exits are <code>0</code> for eligible, <code>1</code> for blocked or incomplete, and <code>2</code> for invalid input. Add <code>--counts-only</code> for a receipt without underlying keys and witnesses. Review its aggregate counts and source fingerprint before sharing.</p>
+          <p>Audit exits are <code>0</code> for eligible, <code>1</code> for blocked or incomplete, and <code>2</code> for invalid input. Add <code>--counts-only</code> for a receipt without underlying keys and witnesses. Review its aggregate counts and input fingerprints before sharing.</p>
         </section>
         <section aria-labelledby="locate-title">
           <h3 id="locate-title">Find the lines with missing IDs</h3>
           <pre><code>donor-split-audit locate-unresolved examples/assignments.tsv --require donor</code></pre>
-          <p>Use the same required levels and cell scope as your audit. The example points to three blank donor fields on lines 14–16. The output includes no identifier values. <a href="examples/unresolved.json">View the synthetic locator output</a></p>
+          <p>Use the same required levels, cell scope, and crosswalk as your audit. The example points to three blank donor fields on lines 14–16. <a href="examples/unresolved.json">View the synthetic locator output</a></p>
         </section>
       </div>
     </section>

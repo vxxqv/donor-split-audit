@@ -1,0 +1,5 @@
+study	donor	canonical_donor
+study-a	local-007	donor-fixture-01
+study-b	B-099	donor-fixture-01
+study-a	006	donor-fixture-02
+study-b	006	donor-fixture-03
