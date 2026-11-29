@@ -1,0 +1,16 @@
+fold	role	study	donor	sample	section	cell	label
+donor-overlap	train	study-a	D01	S01		C01	alpha
+donor-overlap	train	study-a	D02	S02		C01	beta
+donor-overlap	train	study-a	D01	S01		C01	alpha
+donor-overlap	validation	study-a	D03	S03		C01	beta
+donor-overlap	test	study-a	D01	S04		C01	alpha
+grouped	train	study-a	D01	S01		C01	alpha
+grouped	train	study-a	D01	S01		C02	alpha
+grouped	test	study-b	D01	S01		C01	beta
+grouped	test	study-b	D01	S01		C02	beta
+section-overlap	train	study-c	D04	S01	section-1	C01	alpha
+section-overlap	validation	study-c	D05	S02	section-1	C01	alpha
+section-overlap	test	study-c	D04	S01	section-1	C02	beta
+unresolved	train	study-d		S01		C01	alpha
+unresolved	validation	study-d		S02		C01	alpha
+unresolved	test	study-d		S03		C01	beta

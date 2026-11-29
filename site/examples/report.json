@@ -1,0 +1,622 @@
+{
+  "format_version": 1,
+  "mode": "detailed",
+  "status": "blocked",
+  "policy": {
+    "required_levels": [
+      "donor"
+    ],
+    "cell_scope": "sample",
+    "comparisons": "all present partition pairs within each fold"
+  },
+  "folds": {
+    "donor-overlap": {
+      "status": "blocked",
+      "partitions": {
+        "train": {
+          "rows": 3,
+          "unlabelled_rows": 0,
+          "label_row_counts": {
+            "alpha": 2,
+            "beta": 1
+          }
+        },
+        "validation": {
+          "rows": 1,
+          "unlabelled_rows": 0,
+          "label_row_counts": {
+            "beta": 1
+          }
+        },
+        "test": {
+          "rows": 1,
+          "unlabelled_rows": 0,
+          "label_row_counts": {
+            "alpha": 1
+          }
+        }
+      },
+      "levels": {
+        "donor": {
+          "status": "crossing_found",
+          "crossing_keys": 1,
+          "partitions": {
+            "train": {
+              "resolved_rows": 3,
+              "unresolved_rows": 0,
+              "distinct_keys": 2,
+              "repeated_keys": 1,
+              "additional_rows_for_repeated_keys": 1
+            },
+            "validation": {
+              "resolved_rows": 1,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            },
+            "test": {
+              "resolved_rows": 1,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            }
+          },
+          "crossings": [
+            {
+              "key": [
+                "study-a",
+                "D01"
+              ],
+              "witnesses": [
+                {
+                  "role": "train",
+                  "first_line": 2,
+                  "rows": 2
+                },
+                {
+                  "role": "test",
+                  "first_line": 6,
+                  "rows": 1
+                }
+              ]
+            }
+          ]
+        },
+        "sample": {
+          "status": "no_crossing_observed",
+          "crossing_keys": 0,
+          "partitions": {
+            "train": {
+              "resolved_rows": 3,
+              "unresolved_rows": 0,
+              "distinct_keys": 2,
+              "repeated_keys": 1,
+              "additional_rows_for_repeated_keys": 1
+            },
+            "validation": {
+              "resolved_rows": 1,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            },
+            "test": {
+              "resolved_rows": 1,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            }
+          },
+          "crossings": []
+        },
+        "section": {
+          "status": "incomplete",
+          "crossing_keys": 0,
+          "partitions": {
+            "train": {
+              "resolved_rows": 0,
+              "unresolved_rows": 3,
+              "distinct_keys": 0,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            },
+            "validation": {
+              "resolved_rows": 0,
+              "unresolved_rows": 1,
+              "distinct_keys": 0,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            },
+            "test": {
+              "resolved_rows": 0,
+              "unresolved_rows": 1,
+              "distinct_keys": 0,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            }
+          },
+          "crossings": []
+        },
+        "cell": {
+          "status": "no_crossing_observed",
+          "crossing_keys": 0,
+          "partitions": {
+            "train": {
+              "resolved_rows": 3,
+              "unresolved_rows": 0,
+              "distinct_keys": 2,
+              "repeated_keys": 1,
+              "additional_rows_for_repeated_keys": 1
+            },
+            "validation": {
+              "resolved_rows": 1,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            },
+            "test": {
+              "resolved_rows": 1,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            }
+          },
+          "crossings": []
+        }
+      }
+    },
+    "grouped": {
+      "status": "eligible",
+      "partitions": {
+        "train": {
+          "rows": 2,
+          "unlabelled_rows": 0,
+          "label_row_counts": {
+            "alpha": 2
+          }
+        },
+        "test": {
+          "rows": 2,
+          "unlabelled_rows": 0,
+          "label_row_counts": {
+            "beta": 2
+          }
+        }
+      },
+      "levels": {
+        "donor": {
+          "status": "no_crossing_observed",
+          "crossing_keys": 0,
+          "partitions": {
+            "train": {
+              "resolved_rows": 2,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 1,
+              "additional_rows_for_repeated_keys": 1
+            },
+            "test": {
+              "resolved_rows": 2,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 1,
+              "additional_rows_for_repeated_keys": 1
+            }
+          },
+          "crossings": []
+        },
+        "sample": {
+          "status": "no_crossing_observed",
+          "crossing_keys": 0,
+          "partitions": {
+            "train": {
+              "resolved_rows": 2,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 1,
+              "additional_rows_for_repeated_keys": 1
+            },
+            "test": {
+              "resolved_rows": 2,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 1,
+              "additional_rows_for_repeated_keys": 1
+            }
+          },
+          "crossings": []
+        },
+        "section": {
+          "status": "incomplete",
+          "crossing_keys": 0,
+          "partitions": {
+            "train": {
+              "resolved_rows": 0,
+              "unresolved_rows": 2,
+              "distinct_keys": 0,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            },
+            "test": {
+              "resolved_rows": 0,
+              "unresolved_rows": 2,
+              "distinct_keys": 0,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            }
+          },
+          "crossings": []
+        },
+        "cell": {
+          "status": "no_crossing_observed",
+          "crossing_keys": 0,
+          "partitions": {
+            "train": {
+              "resolved_rows": 2,
+              "unresolved_rows": 0,
+              "distinct_keys": 2,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            },
+            "test": {
+              "resolved_rows": 2,
+              "unresolved_rows": 0,
+              "distinct_keys": 2,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            }
+          },
+          "crossings": []
+        }
+      }
+    },
+    "section-overlap": {
+      "status": "blocked",
+      "partitions": {
+        "train": {
+          "rows": 1,
+          "unlabelled_rows": 0,
+          "label_row_counts": {
+            "alpha": 1
+          }
+        },
+        "validation": {
+          "rows": 1,
+          "unlabelled_rows": 0,
+          "label_row_counts": {
+            "alpha": 1
+          }
+        },
+        "test": {
+          "rows": 1,
+          "unlabelled_rows": 0,
+          "label_row_counts": {
+            "beta": 1
+          }
+        }
+      },
+      "levels": {
+        "donor": {
+          "status": "crossing_found",
+          "crossing_keys": 1,
+          "partitions": {
+            "train": {
+              "resolved_rows": 1,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            },
+            "validation": {
+              "resolved_rows": 1,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            },
+            "test": {
+              "resolved_rows": 1,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            }
+          },
+          "crossings": [
+            {
+              "key": [
+                "study-c",
+                "D04"
+              ],
+              "witnesses": [
+                {
+                  "role": "train",
+                  "first_line": 11,
+                  "rows": 1
+                },
+                {
+                  "role": "test",
+                  "first_line": 13,
+                  "rows": 1
+                }
+              ]
+            }
+          ]
+        },
+        "sample": {
+          "status": "crossing_found",
+          "crossing_keys": 1,
+          "partitions": {
+            "train": {
+              "resolved_rows": 1,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            },
+            "validation": {
+              "resolved_rows": 1,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            },
+            "test": {
+              "resolved_rows": 1,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            }
+          },
+          "crossings": [
+            {
+              "key": [
+                "study-c",
+                "S01"
+              ],
+              "witnesses": [
+                {
+                  "role": "train",
+                  "first_line": 11,
+                  "rows": 1
+                },
+                {
+                  "role": "test",
+                  "first_line": 13,
+                  "rows": 1
+                }
+              ]
+            }
+          ]
+        },
+        "section": {
+          "status": "crossing_found",
+          "crossing_keys": 1,
+          "partitions": {
+            "train": {
+              "resolved_rows": 1,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            },
+            "validation": {
+              "resolved_rows": 1,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            },
+            "test": {
+              "resolved_rows": 1,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            }
+          },
+          "crossings": [
+            {
+              "key": [
+                "study-c",
+                "S01",
+                "section-1"
+              ],
+              "witnesses": [
+                {
+                  "role": "train",
+                  "first_line": 11,
+                  "rows": 1
+                },
+                {
+                  "role": "test",
+                  "first_line": 13,
+                  "rows": 1
+                }
+              ]
+            }
+          ]
+        },
+        "cell": {
+          "status": "no_crossing_observed",
+          "crossing_keys": 0,
+          "partitions": {
+            "train": {
+              "resolved_rows": 1,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            },
+            "validation": {
+              "resolved_rows": 1,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            },
+            "test": {
+              "resolved_rows": 1,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            }
+          },
+          "crossings": []
+        }
+      }
+    },
+    "unresolved": {
+      "status": "incomplete",
+      "partitions": {
+        "train": {
+          "rows": 1,
+          "unlabelled_rows": 0,
+          "label_row_counts": {
+            "alpha": 1
+          }
+        },
+        "validation": {
+          "rows": 1,
+          "unlabelled_rows": 0,
+          "label_row_counts": {
+            "alpha": 1
+          }
+        },
+        "test": {
+          "rows": 1,
+          "unlabelled_rows": 0,
+          "label_row_counts": {
+            "beta": 1
+          }
+        }
+      },
+      "levels": {
+        "donor": {
+          "status": "incomplete",
+          "crossing_keys": 0,
+          "partitions": {
+            "train": {
+              "resolved_rows": 0,
+              "unresolved_rows": 1,
+              "distinct_keys": 0,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            },
+            "validation": {
+              "resolved_rows": 0,
+              "unresolved_rows": 1,
+              "distinct_keys": 0,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            },
+            "test": {
+              "resolved_rows": 0,
+              "unresolved_rows": 1,
+              "distinct_keys": 0,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            }
+          },
+          "crossings": []
+        },
+        "sample": {
+          "status": "no_crossing_observed",
+          "crossing_keys": 0,
+          "partitions": {
+            "train": {
+              "resolved_rows": 1,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            },
+            "validation": {
+              "resolved_rows": 1,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            },
+            "test": {
+              "resolved_rows": 1,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            }
+          },
+          "crossings": []
+        },
+        "section": {
+          "status": "incomplete",
+          "crossing_keys": 0,
+          "partitions": {
+            "train": {
+              "resolved_rows": 0,
+              "unresolved_rows": 1,
+              "distinct_keys": 0,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            },
+            "validation": {
+              "resolved_rows": 0,
+              "unresolved_rows": 1,
+              "distinct_keys": 0,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            },
+            "test": {
+              "resolved_rows": 0,
+              "unresolved_rows": 1,
+              "distinct_keys": 0,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            }
+          },
+          "crossings": []
+        },
+        "cell": {
+          "status": "no_crossing_observed",
+          "crossing_keys": 0,
+          "partitions": {
+            "train": {
+              "resolved_rows": 1,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            },
+            "validation": {
+              "resolved_rows": 1,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            },
+            "test": {
+              "resolved_rows": 1,
+              "unresolved_rows": 0,
+              "distinct_keys": 1,
+              "repeated_keys": 0,
+              "additional_rows_for_repeated_keys": 0
+            }
+          },
+          "crossings": []
+        }
+      }
+    }
+  },
+  "source": {
+    "sha256": "919a1a3b728c9c3d4653a074f35200d5831acd5e8e359fc015c15d47f522fdc2",
+    "bytes": 748,
+    "filename": "assignments.tsv"
+  }
+}
