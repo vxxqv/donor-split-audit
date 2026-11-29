@@ -111,7 +111,7 @@
       <div class="guide-steps">
         <section aria-labelledby="install-title">
           <h3 id="install-title">Install the CLI</h3>
-          <p>Use Python 3.11 or newer. Download the wheel from the <a href="https://github.com/vxxqv/donor-split-audit/releases/tag/v0.1.0">v0.1.0 release</a> and install it with <code>python -m pip install</code>. From a <a href="https://github.com/vxxqv/donor-split-audit">source checkout</a>, run:</p>
+          <p>Use Python 3.11 or newer. Download the wheel from the <a href="https://github.com/vxxqv/donor-split-audit/releases/latest">latest release</a> and install it with <code>python -m pip install</code>. From a <a href="https://github.com/vxxqv/donor-split-audit">source checkout</a>, run:</p>
           <pre><code>python -m pip install .</code></pre>
         </section>
         <section aria-labelledby="audit-title">
@@ -129,6 +129,11 @@
           <h3 id="decision-title">Read the split decision</h3>
           <p><strong>Blocked</strong> means a required identity level crossed partitions. <strong>Incomplete</strong> means a required level has unresolved identities and no known crossing. <strong>Eligible</strong> means the required levels are fully resolved with no crossings observed under the supplied namespaces.</p>
           <p>Audit exits are <code>0</code> for eligible, <code>1</code> for blocked or incomplete, and <code>2</code> for invalid input. Add <code>--counts-only</code> for a receipt without underlying keys and witnesses. Review its aggregate counts and source fingerprint before sharing.</p>
+        </section>
+        <section aria-labelledby="locate-title">
+          <h3 id="locate-title">Find the lines with missing IDs</h3>
+          <pre><code>donor-split-audit locate-unresolved examples/assignments.tsv --require donor</code></pre>
+          <p>Use the same required levels and cell scope as your audit. The example points to three blank donor fields on lines 14–16. The output includes no identifier values. <a href="examples/unresolved.json">View the synthetic locator output</a></p>
         </section>
       </div>
     </section>

@@ -1,0 +1,43 @@
+{
+  "kind": "unresolved-assignments",
+  "format_version": 1,
+  "required_levels": [
+    "donor"
+  ],
+  "cell_scope": "sample",
+  "unresolved_rows": 3,
+  "unresolved_by_level": {
+    "donor": 3
+  },
+  "locations": [
+    {
+      "line": 14,
+      "missing_fields": {
+        "donor": [
+          "donor"
+        ]
+      }
+    },
+    {
+      "line": 15,
+      "missing_fields": {
+        "donor": [
+          "donor"
+        ]
+      }
+    },
+    {
+      "line": 16,
+      "missing_fields": {
+        "donor": [
+          "donor"
+        ]
+      }
+    }
+  ],
+  "next_from_line": null,
+  "source": {
+    "sha256": "919a1a3b728c9c3d4653a074f35200d5831acd5e8e359fc015c15d47f522fdc2",
+    "bytes": 748
+  }
+}
