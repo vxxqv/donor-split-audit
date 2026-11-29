@@ -149,21 +149,28 @@ function currentFold() {
 }
 
 function showCoverage(item, roleKeys) {
-  const cards = roleKeys.map((role) => {
-    const article = make("article");
-    article.append(make("h4", roles[role]));
-    const rows = make("dl");
-    for (const [key, label] of metrics) {
-      const row = make("div");
+  const header = make("thead");
+  const partitions = make("tr");
+  for (const label of ["Metric", ...roleKeys.map((role) => roles[role])]) {
+    const cell = make("th", label);
+    cell.scope = "col";
+    partitions.append(cell);
+  }
+  header.append(partitions);
+  const body = make("tbody");
+  for (const [key, label] of metrics) {
+    const row = make("tr");
+    const heading = make("th", label);
+    heading.scope = "row";
+    row.append(heading);
+    for (const role of roleKeys) {
       const value = item.partitions[role][key];
-      row.append(make("dt", label), make("dd", count.format(value),
+      row.append(make("td", count.format(value),
         key === "unresolved_rows" && value > 0 ? "unresolved" : ""));
-      rows.append(row);
     }
-    article.append(rows);
-    return article;
-  });
-  el("coverage").replaceChildren(...cards);
+    body.append(row);
+  }
+  el("coverage").replaceChildren(header, body);
 }
 
 function showWitnesses(item) {

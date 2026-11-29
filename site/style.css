@@ -87,14 +87,14 @@ button:disabled { opacity: .48; cursor: default; }
 #level-details { padding: 1rem clamp(.95rem, 3vw, 1.7rem) 1.1rem; }
 .level-head h3, .witness-panel h3 { font-size: 1.15rem; letter-spacing: -.02em; }
 #level-note { margin: .2rem 0 .6rem; }
-.coverage { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .55rem; }
-.coverage article { min-width: 0; padding: .56rem .7rem .62rem; border-top: 2px solid #b497ae; background: #f8f2f6; }
-.coverage h4 { font-size: .92rem; color: var(--plum); }
-.coverage dl { display: grid; gap: .18rem; margin-top: .4rem; }
-.coverage dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: .35rem; font-size: .78rem; }
-.coverage dt { color: var(--muted); }
-.coverage dd { margin: 0; font: 650 .81rem/1.35 var(--mono); }
-.coverage dd.unresolved { color: var(--missing); }
+.coverage { width: 100%; table-layout: fixed; border-collapse: collapse; border-top: 2px solid #b497ae; overflow-wrap: anywhere; }
+.coverage th, .coverage td { padding: .35rem .55rem; border-bottom: 1px solid var(--line); font-size: .83rem; }
+.coverage thead th { color: var(--plum); background: #f3e9f0; }
+.coverage th:first-child { width: 40%; text-align: start; }
+.coverage tbody th { color: var(--muted); font-weight: 540; }
+.coverage td { text-align: center; font: 650 .82rem/1.35 var(--mono); }
+.coverage tbody tr:nth-child(even) { background: #f9f4f7; }
+.coverage td.unresolved { color: var(--missing); }
 .witness-panel { margin-top: .98rem; padding-top: .75rem; border-top: 1px solid var(--line); }
 #witness-note { margin-top: .15rem; }
 #witness-list { display: grid; gap: .43rem; margin-top: .52rem; }
@@ -140,5 +140,6 @@ pre { margin: .48rem 0; padding: .67rem .78rem; background: var(--paper); border
   .policy-strip > div { padding-inline: .54rem; }
   .policy-strip dt { font-size: .69rem; }
   .policy-strip dd { font-size: .82rem; }
+  .coverage th, .coverage td { padding-inline: .22rem; font-size: .72rem; }
   #fingerprint { grid-template-columns: 1fr; }
 }
