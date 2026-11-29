@@ -38,6 +38,17 @@ donor-split-audit audit assignments.tsv --require donor --require cell --cell-sc
 
 The audit checks intersections among every present partition pair of each fold. It uses the supplied study namespaces for identity comparison. The report describes repeated keys and label composition separately from crossings. Estimating performance inflation requires an independently evaluated benchmark. Review the [format and field boundaries](docs/format.md) before relying on the result.
 
+## Check known donors shared across studies
+
+If a permitted source already links donors across studies, export its study label, local donor ID, and a stable canonical donor ID as a separate TSV. The audit checks both the local and linked donor by default when you supply the crosswalk. A blank donor and a donor with no mapping count as separate coverage gaps.
+
+```sh
+donor-split-audit audit examples/cross-study-assignments.tsv --donor-crosswalk examples/donor-crosswalk.tsv --report cross-study.json
+donor-split-audit verify examples/cross-study-assignments.tsv --donor-crosswalk examples/donor-crosswalk.tsv --report cross-study.json
+```
+
+The synthetic audit returns **1**. One fold shares a linked donor across studies even though its local donor keys are distinct. Another is incomplete because its linkage is unresolved. Verification returns **0** against the original bytes of both files. Detailed results can expose canonical donor IDs and source line numbers. For shared results, start with `--counts-only` and review the remaining counts and input fingerprints. [Crosswalk columns and receipt fields](docs/format.md#explicit-donor-crosswalk)
+
 ## Locate unresolved assignments
 
 Use `locate-unresolved` with the same required levels and cell scope as your audit. The command prints the physical TSV line and the names of missing fields for each matching row. The example finds missing donors on lines 14, 15, and 16.

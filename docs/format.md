@@ -15,9 +15,20 @@ The first physical line contains the eight named fields below, in any order. Sep
 | `cell` | Optional. Choose a study, sample, or section parent with `--cell-scope`. Sample is the default. A missing parent makes that cell key unresolved. |
 | `label` | Optional. A descriptive class counted by row. It is not used to decide whether identities cross. |
 
-All values are compared exactly, including case and leading zeros. The same donor or sample label in different studies represents different keys. If identities are actually comparable across study exports, resolve them using a documented permitted crosswalk before preparing the TSV. Empty fields are the only unresolved marker at this layer. Source-specific placeholders should be normalized during export.
+All values are compared exactly, including case and leading zeros. The same donor or sample label in different studies represents different keys. Empty fields are the only unresolved marker at this layer. Source-specific placeholders should be normalized during export.
 
 The CLI accepts up to 64 MiB, 250,000 records, 200 folds, 8,192 bytes per line, and 512 characters per field. Large collections can be audited fold by fold. Keep all partitions of each fold together. Use `--counts-only` to reduce receipt size for dense crossings.
+
+## Explicit donor crosswalk
+
+Supply a separate literal TSV with the fields `study`, `donor`, and `canonical_donor` in any order. Every field in a mapping row must be present. Each pair of study and local donor values may appear only once. Give the same canonical value to every local donor key that an authorized source identifies as one donor. The parser uses exact characters and applies the same byte, line, field, and record limits as for assignments. The file may contain just the header when no verified mappings are available.
+
+- With `--donor-crosswalk FILE`, the CLI checks `donor` and `linked_donor` by default. An explicit list of `--require` options sets the required levels, and `--require linked_donor` requires the crosswalk.
+- At `linked_donor`, the key consists of just the canonical donor ID. Local donor, sample, section, and cell scopes use the assignment columns as usual.
+- Within each present role, `missing_donor_rows` counts blank assignment donors. `unmapped_donor_rows` counts rows that have a local donor but lack a crosswalk entry. Together they equal `unresolved_rows` at the linked level.
+- Receipts with a crosswalk use `format_version: 2` and include `donor_crosswalk` with the size, SHA-256 and number of mappings. Replay requires the same crosswalk bytes, including any unused rows. A detailed witness can include the canonical ID. The counts-only version omits it and retains the two input fingerprints, sizes, mapping total and fold-level counts.
+
+The crosswalk is supplied as evidence. Confirm its coverage and correctness before interpreting a pass. A crossing at any required level blocks the fold even if another required level is incomplete. An audit run without a crosswalk keeps the original receipt format.
 
 ## Receipt
 
@@ -35,7 +46,7 @@ An input, output, or receipt mismatch returns 2. Verification regenerates and co
 
 ## Unresolved assignments
 
-`locate-unresolved` prints a separate JSON document with `kind` set to `unresolved-assignments` and `format_version` set to `1`. Use the audit's `--require` and `--cell-scope` settings to identify the same unresolved rows. Metadata values, filenames, and fold names are omitted. The source SHA-256 and byte size identify the exact input.
+`locate-unresolved` prints a separate JSON document with `kind` set to `unresolved-assignments`. Use the audit's crosswalk, `--require`, and `--cell-scope` settings to identify the same unresolved rows. Metadata values, filenames, and fold names are omitted. Source SHA-256 and byte size identify the exact input. With a crosswalk, the locator uses format version 2 and records both input fingerprints. The linked level reports `donor` for a blank donor or `donor_crosswalk_entry` for a donor without a mapping.
 
 - `unresolved_rows` counts all input rows unresolved at one or more required levels. `unresolved_by_level` counts each required level independently, so a row can count toward several levels.
 - `locations` contains physical line numbers, including line 1 as the header, and the names of blank fields blocking each required identity. A cell under section scope needs a sample, section, and cell ID.
