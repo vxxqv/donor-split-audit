@@ -27,8 +27,9 @@ class ReceiptTests(unittest.TestCase):
 
     def run_cli(self, command, *options):
         output, errors = io.StringIO(), io.StringIO()
+        report_argument = [] if command == "locate-unresolved" else ["--report", str(self.report)]
         with contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
-            code = main([command, str(self.source), "--report", str(self.report), *options])
+            code = main([command, str(self.source), *report_argument, *options])
         return code, output.getvalue(), errors.getvalue()
 
     def test_blocked_receipt_has_exact_hash_and_replays(self):
@@ -90,3 +91,51 @@ class ReceiptTests(unittest.TestCase):
         with patch("donor_split_audit.exports.MAX_LINE", 16):
             with self.assertRaisesRegex(AuditError, "line 1"):
                 build_receipt(self.source, Policy())
+
+    def test_locator_pages_physical_lines_without_input_values(self):
+        rows = (TRAIN.replace("\td1\t", "\t\t"), TEST.replace("\td1\t", "\t\t"))
+        payload = ("\ufeff" + "\r\n".join((HEADER, *rows))).encode()
+        self.source.write_bytes(payload)
+        for start, line, next_line in ((2, 2, 3), (3, 3, None)):
+            code, output, errors = self.run_cli("locate-unresolved", "--from-line", str(start), "--max-rows", "1")
+            self.assertEqual((code, errors), (1, ""))
+            result = json.loads(output)
+            self.assertEqual(result["source"], {"sha256": sha256(payload).hexdigest(), "bytes": len(payload)})
+            self.assertEqual(result["locations"], [{"line": line, "missing_fields": {"donor": ["donor"]}}])
+            self.assertEqual(result["next_from_line"], next_line)
+            self.assertEqual(result["unresolved_rows"], 2)
+            self.assertEqual(result["unresolved_by_level"], {"donor": 2})
+            for value in ('"D"', '"a"', '"s1"', '"c2"', '"alpha"', "private-export"):
+                self.assertNotIn(value, output)
+
+    def test_locator_explains_missing_parent_fields_used_by_the_auditor(self):
+        missing_sample = TRAIN.replace("\ts1\t", "\t\t")
+        self.source.write_text("\n".join((HEADER, missing_sample, TEST)), encoding="utf-8")
+        for scope, expected in (("study", []), ("sample", [["sample"]]), ("section", [["sample", "section"], ["section"]])):
+            with self.subTest(scope=scope):
+                code, output, errors = self.run_cli("locate-unresolved", "--require", "cell", "--cell-scope", scope)
+                result = json.loads(output)
+                self.assertEqual((code, errors), (int(bool(expected)), ""))
+                self.assertEqual([row["missing_fields"]["cell"] for row in result["locations"]], expected)
+                original = build_receipt(self.source, Policy(("cell",), scope))
+                totals = original["folds"]["D"]["levels"]["cell"]["partitions"]
+                self.assertEqual(result["unresolved_by_level"]["cell"], sum(part["unresolved_rows"] for part in totals.values()))
+
+    def test_locator_distinguishes_a_crossing_from_unresolved_fields(self):
+        self.assertEqual(self.run_cli("audit")[0], 1)
+        code, output, errors = self.run_cli("locate-unresolved")
+        self.assertEqual((code, errors), (0, ""))
+        self.assertEqual(json.loads(output)["locations"], [])
+
+    def test_locator_does_not_emit_partial_output_or_accept_an_incomplete_fold(self):
+        options = (("--from-line", "1"), ("--max-rows", "1001"), ("--require", "sample", "--require", "sample"))
+        for arguments in options:
+            with self.subTest(arguments=arguments):
+                code, output, _ = self.run_cli("locate-unresolved", *arguments)
+                self.assertEqual((code, output), (2, ""))
+        train = TRAIN.replace("\td1\t", "\t\t")
+        for rows in ((HEADER, train), (HEADER, train, TEST, "invalid tail")):
+            with self.subTest(rows=rows):
+                self.source.write_text("\n".join(rows), encoding="utf-8")
+                code, output, _ = self.run_cli("locate-unresolved", "--max-rows", "1")
+                self.assertEqual((code, output), (2, ""))
