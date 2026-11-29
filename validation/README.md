@@ -8,3 +8,14 @@ python validation/check_reference.py reference.tsv site/examples/report.json
 ```
 
 The reference validates the fixture's declared key scopes. It does not establish that IDs in an unrelated dataset represent the same people or specimens.
+
+## Cross-study example
+
+The second reference joins the supplied crosswalk on separate study and donor columns, then checks every fold's local and linked donor decisions independently. Its fixtures include a shared donor with distinct local labels, repeated local labels used for separate donors, an unmapped donor, a blank donor, and a local overlap despite incomplete linked-donor coverage.
+
+```sh
+python -m pip install .
+python validation/check_crosswalk_reference.py
+```
+
+This check compares the fold decisions, partition counts, crossing witnesses, and unresolved line numbers. It requires base R and has no R package dependencies.

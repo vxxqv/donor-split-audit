@@ -1,0 +1,9 @@
+study	donor	canonical_donor
+cohort-E	same-label	001
+cohort-A	007	shared-key
+cohort-B	branch-B	shared-key
+cohort-C	branch-C	shared-key
+cohort-F	same-label	1
+cohort-B	NA	known-key
+cohort-A	naïve-ø	via-utf8
+cohort-Z	unused	unused-key

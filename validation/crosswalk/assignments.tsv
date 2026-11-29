@@ -1,0 +1,14 @@
+fold	role	study	donor	sample	section	cell	label
+shared	train	cohort-A	007	S01	X01	C01	L-A
+shared	train	cohort-A	007	S02	X01	C02	L-A
+shared	validation	cohort-C	branch-C	S01	X01	C01	L-B
+shared	test	cohort-B	branch-B	S01	X01	C01	L-A
+shared	test	cohort-B	branch-B	S02	X01	C02	L-B
+incomplete	train	cohort-C	007	S03	X01	C01	L-B
+incomplete	train	cohort-A	naïve-ø	S04	X01	C04	L-A
+incomplete	test	cohort-B		S05	X01	C05	
+incomplete	test	cohort-B	NA	S06	X01	C06	L-B
+raw-cross	train	cohort-D	local-repeat	S11	X01	C07	L-A
+raw-cross	test	cohort-D	local-repeat	S12	X01	C08	L-B
+distinct	train	cohort-E	same-label	S01	X01	C01	L-A
+distinct	test	cohort-F	same-label	S01	X01	C01	L-A
