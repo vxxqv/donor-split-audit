@@ -1,0 +1,10 @@
+fold	role	study	donor	sample	section	cell	label
+linked-overlap	train	study-a	local-007	sample-1	part-1	cell-1	Group A
+linked-overlap	test	study-b	B-099	sample-1	part-1	cell-1	Group B
+independent	train	study-a	006	sample-1	part-1	cell-1	Group A
+independent	test	study-b	006	sample-1	part-1	cell-1	Group B
+unresolved	train	study-a	local-007	sample-1	part-1	cell-1	Group A
+unresolved	validation	study-a		sample-2	part-2	cell-2	Group B
+unresolved	test	study-b	not-linked	sample-1	part-1	cell-1	Group B
+local-overlap	train	study-a	unmapped-local	sample-1	part-1	cell-1	Group A
+local-overlap	test	study-a	unmapped-local	sample-2	part-2	cell-2	Group B
