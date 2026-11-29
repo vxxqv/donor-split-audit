@@ -11,7 +11,7 @@ Find a donor shared across train and test even when the exported sample and cell
 Python 3.11 or newer. The CLI has no runtime dependencies. Install the tagged source in a virtual environment.
 
 ```sh
-git clone --branch v0.1.0 --depth 1 https://github.com/vxxqv/donor-split-audit.git
+git clone --branch v0.2.0 --depth 1 https://github.com/vxxqv/donor-split-audit.git
 cd donor-split-audit
 python -m pip install .
 donor-split-audit --version
@@ -37,6 +37,16 @@ donor-split-audit audit assignments.tsv --require donor --require cell --cell-sc
 ```
 
 The audit checks intersections among every present partition pair of each fold. It uses the supplied study namespaces for identity comparison. The report describes repeated keys and label composition separately from crossings. Estimating performance inflation requires an independently evaluated benchmark. Review the [format and field boundaries](docs/format.md) before relying on the result.
+
+## Locate unresolved assignments
+
+Use `locate-unresolved` with the same required levels and cell scope as your audit. The command prints the physical TSV line and the names of missing fields for each matching row. The example finds missing donors on lines 14, 15, and 16.
+
+```sh
+donor-split-audit locate-unresolved examples/assignments.tsv --require donor
+```
+
+The locator reports missing identities. Use `audit` for crossing checks and the overall split decision. The locator includes no values or filenames. Keep the line numbers local if they could identify private rows. [Locator fields, pagination, and exit codes](docs/format.md#unresolved-assignments)
 
 - [scTab, CELLxGENE Census, and SpatialExperiment export recipes](integrations/README.md)
 - [Independent base R reproduction of the crossing witnesses](validation/README.md)
