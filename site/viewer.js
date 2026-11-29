@@ -354,8 +354,6 @@ el("receipt-file").addEventListener("change", async (event) => {
 
 async function loadExample(initial = false, crosswalk = false) {
   const request = ++loadVersion;
-  el("open-example").disabled = true;
-  el("open-crosswalk-example").disabled = true;
   notice();
   try {
     const path = crosswalk ? "./examples/report-crosswalk.json" : "./examples/report.json";
@@ -366,9 +364,6 @@ async function loadExample(initial = false, crosswalk = false) {
       ? "Cross-study example · synthetic donor links" : "Worked example · synthetic benchmark splits");
   } catch {
     if (request === loadVersion && !initial) notice("The worked example could not be opened. Choose a local receipt to continue.", true);
-  } finally {
-    el("open-example").disabled = false;
-    el("open-crosswalk-example").disabled = false;
   }
 }
 
