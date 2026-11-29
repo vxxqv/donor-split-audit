@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Inspect split overlap, identity coverage, and exact source rows in a local Donor Split Audit receipt.">
+  <meta name="theme-color" content="#4a2548">
+  <title>Donor Split Audit</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./viewer.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="shell masthead">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true"></span>Donor Split Audit</a>
+    <nav aria-label="Main navigation">
+      <a href="#viewer">Report viewer</a>
+      <a href="#guide">CLI guide</a>
+    </nav>
+  </header>
+  <main class="shell" id="main" tabindex="-1">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">Check the splits you exported.</h1>
+        <p>See where a declared donor, sample, section, or cell appears on both sides of a benchmark split. Inspect the source rows and check which identities are unresolved.</p>
+      </div>
+      <div class="file-actions">
+        <strong>Inspect a receipt</strong>
+        <p id="privacy-note">Selected files stay on this device.</p>
+        <button type="button" id="open-report" aria-describedby="privacy-note">Open local receipt</button>
+        <input hidden id="receipt-file" type="file" accept=".json,application/json">
+        <button type="button" id="open-example" class="quiet">Load example</button>
+      </div>
+    </section>
+
+    <section id="viewer" class="viewer" aria-labelledby="viewer-title">
+      <div class="viewer-heading">
+        <div>
+          <h2 id="viewer-title">Split audit receipt</h2>
+          <p id="viewer-source">Open a JSON receipt or load the synthetic example.</p>
+        </div>
+        <span id="report-status" class="verdict" hidden></span>
+      </div>
+      <p class="notice" id="notice" role="status"></p>
+      <noscript><p class="notice">Enable JavaScript to inspect a local receipt. The CLI guide remains available below.</p></noscript>
+      <p id="viewer-empty" class="blank">The viewer opens receipts written by <code>donor-split-audit audit</code>.</p>
+
+      <div id="report" hidden>
+        <dl class="policy-strip">
+          <div><dt>Required levels</dt><dd id="required-levels"></dd></div>
+          <div><dt>Cell scope</dt><dd id="cell-scope"></dd></div>
+          <div><dt>Receipt mode</dt><dd id="report-mode"></dd></div>
+        </dl>
+        <p id="counts-note" class="mode-note" hidden>Counts-only mode uses numbered folds and omits identity values, row witnesses, and label names. The receipt retains aggregate counts and its export fingerprint.</p>
+
+        <div class="fold-panel">
+          <div>
+            <label for="fold-select">Fold</label>
+            <select id="fold-select"></select>
+          </div>
+          <p id="fold-verdict" aria-live="polite"></p>
+        </div>
+
+        <div id="identity-tabs" role="tablist" aria-label="Identity level">
+          <button type="button" id="tab-donor" role="tab" aria-selected="true" aria-controls="level-details" data-level="donor">Donor</button>
+          <button type="button" id="tab-sample" role="tab" aria-selected="false" aria-controls="level-details" data-level="sample" tabindex="-1">Sample</button>
+          <button type="button" id="tab-section" role="tab" aria-selected="false" aria-controls="level-details" data-level="section" tabindex="-1">Section</button>
+          <button type="button" id="tab-cell" role="tab" aria-selected="false" aria-controls="level-details" data-level="cell" tabindex="-1">Cell</button>
+        </div>
+
+        <div id="level-details" role="tabpanel" aria-labelledby="tab-donor" tabindex="0">
+          <div class="level-head">
+            <h3 id="level-heading"></h3>
+            <span id="level-status" class="verdict"></span>
+          </div>
+          <p id="level-note" class="muted"></p>
+          <div class="coverage" id="coverage" aria-label="Partition coverage"></div>
+
+          <section class="witness-panel" aria-labelledby="witness-title">
+            <h3 id="witness-title">Crossing witnesses</h3>
+            <p id="witness-note" class="muted"></p>
+            <ul id="witness-list"></ul>
+            <div id="witness-pages" class="pager" hidden>
+              <p id="witness-range" role="status"></p>
+              <div>
+                <button id="previous" type="button" aria-label="Previous witnesses">Previous</button>
+                <button id="next" type="button" aria-label="Next witnesses">Next</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <details class="footnote">
+          <summary>Label coverage by partition</summary>
+          <p class="muted">These counts describe label rows, separately from the split decision.</p>
+          <div id="label-coverage"></div>
+        </details>
+        <details class="footnote">
+          <summary>Export fingerprint</summary>
+          <dl id="fingerprint"></dl>
+        </details>
+      </div>
+    </section>
+
+    <section class="guide" id="guide" aria-labelledby="guide-title">
+      <div>
+        <h2 id="guide-title">Run the audit</h2>
+        <p>Check the TSV that will be used for training, validation, and testing. Save the audit receipt with the exported split.</p>
+      </div>
+      <div class="guide-steps">
+        <section aria-labelledby="install-title">
+          <h3 id="install-title">Install the CLI</h3>
+          <p>Use Python 3.11 or newer. Download the wheel from the <a href="https://github.com/vxxqv/donor-split-audit/releases/tag/v0.1.0">v0.1.0 release</a> and install it with <code>python -m pip install</code>. From a <a href="https://github.com/vxxqv/donor-split-audit">source checkout</a>, run:</p>
+          <pre><code>python -m pip install .</code></pre>
+        </section>
+        <section aria-labelledby="audit-title">
+          <h3 id="audit-title">Check the exported partitions</h3>
+          <p>The TSV header contains <code>fold</code>, <code>role</code>, <code>study</code>, <code>donor</code>, <code>sample</code>, <code>section</code>, <code>cell</code>, and <code>label</code>. Use a blank field for an unresolved value. Each fold needs train and test rows.</p>
+          <pre><code>donor-split-audit audit examples/assignments.tsv --report receipt.json --require donor</code></pre>
+          <p>Repeat <code>--require</code> to check additional levels. Use <code>--cell-scope</code> to define the cell ID namespace as study, sample, or section. The default is sample.</p>
+        </section>
+        <section aria-labelledby="replay-title">
+          <h3 id="replay-title">Replay a receipt</h3>
+          <pre><code>donor-split-audit verify examples/assignments.tsv --report receipt.json</code></pre>
+          <p>The CLI reruns the audit from the exact export. Open the receipt in the viewer to inspect the reported decision and evidence. The browser accepts receipts up to 32 MiB.</p>
+        </section>
+        <section aria-labelledby="decision-title">
+          <h3 id="decision-title">Read the split decision</h3>
+          <p><strong>Blocked</strong> means a required identity level crossed partitions. <strong>Incomplete</strong> means a required level has unresolved identities and no known crossing. <strong>Eligible</strong> means the required levels are fully resolved with no crossings observed under the supplied namespaces.</p>
+          <p>Audit exits are <code>0</code> for eligible, <code>1</code> for blocked or incomplete, and <code>2</code> for invalid input. Add <code>--counts-only</code> for a receipt without underlying keys and witnesses. Review its aggregate counts and source fingerprint before sharing.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer class="shell footer"><span>Donor Split Audit</span><a href="https://github.com/vxxqv/donor-split-audit">Source on GitHub</a></footer>
+</body>
+</html>
