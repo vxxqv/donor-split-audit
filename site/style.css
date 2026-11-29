@@ -84,6 +84,12 @@ button:disabled { opacity: .48; cursor: default; }
 #identity-tabs button[aria-selected="true"] { background: var(--plum); color: var(--paper); }
 #identity-tabs button:focus-visible { outline-offset: -3px; }
 #identity-tabs button[aria-selected="true"]:focus-visible { outline-color: #efc9e6; }
+@media (forced-colors: active) {
+  #identity-tabs button[aria-selected="true"] {
+    text-decoration: underline 2px;
+    text-underline-offset: .18em;
+  }
+}
 #level-details { padding: 1rem clamp(.95rem, 3vw, 1.7rem) 1.1rem; }
 .level-head h3, .witness-panel h3 { font-size: 1.15rem; letter-spacing: -.02em; }
 #level-note { margin: .2rem 0 .6rem; }
