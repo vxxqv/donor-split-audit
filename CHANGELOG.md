@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- Export a synthetic scikit-learn example that compares row-wise and donor-grouped splits.
+- Replay each split against a hash-pinned published wheel in CI and verify the expected donor-overlap witnesses.
+
 ## 0.3.0
 
 - Check donor overlap across explicitly linked study exports with `--donor-crosswalk`.
