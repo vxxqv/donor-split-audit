@@ -1,0 +1,6 @@
+fold	role	study	donor	sample	section	cell	label
+private-fold-A	train	project-x	person-one	s1	unit-a	c1	hidden-label
+private-fold-A	validation	project-x		s3	unit-a	c3	hidden-label
+private-fold-A	test	project-x	person-one	s2	unit-b	c2	hidden-label
+private-fold-B	train	project-x	person-one	s1	unit-a	c1	hidden-label
+private-fold-B	test	project-x	person-two	s2	unit-b	c2	hidden-label

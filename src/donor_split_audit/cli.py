@@ -8,6 +8,8 @@ import sys
 import tempfile
 
 from . import __version__
+from .markdown import render_summary
+from .summary import build_summary
 from .core import AuditError, CELL_SCOPES, CROSSWALK_SCHEMA_VERSION, LEVELS_WITH_CROSSWALK, LINKED_DONOR, Policy
 from .exports import MAX_REPORT_BYTES, build_locator, build_receipt, render_receipt
 
@@ -24,14 +26,17 @@ def parser():
     locate.add_argument("export", type=Path)
     locate.add_argument("--from-line", type=int, default=2, help="first physical line to include (default 2)")
     locate.add_argument("--max-rows", type=int, default=100, help="rows per page (default 100, maximum 1000)")
-    for command in (check, locate):
+    summary = commands.add_parser("summary", help="aggregate audit results without row or fold identifiers")
+    summary.add_argument("export", type=Path)
+    summary.add_argument("--format", choices=("json", "markdown"), default="json")
+    for command in (check, locate, summary):
         command.add_argument("--require", choices=LEVELS_WITH_CROSSWALK, action="append",
                              help="required level, repeatable (defaults to donor and linked_donor when a crosswalk is supplied)")
         command.add_argument("--cell-scope", choices=CELL_SCOPES, default="sample")
     replay = commands.add_parser("verify", help="replay an audit against the exact export")
     replay.add_argument("export", type=Path)
     replay.add_argument("--report", required=True, type=Path)
-    for command in (check, locate, replay):
+    for command in (check, locate, replay, summary):
         command.add_argument("--donor-crosswalk", type=Path, help="TSV with study, donor, and canonical_donor columns")
     return root
 
@@ -112,6 +117,10 @@ def main(argv=None):
             return run_audit(args)
         if args.command == "verify":
             return verify(args)
+        if args.command == "summary":
+            result = build_summary(args.export, declared_policy(args), donor_crosswalk=args.donor_crosswalk)
+            print(render_summary(result) if args.format == "markdown" else json.dumps(result, indent=2))
+            return 0 if result["status"] == "eligible" else 1
         return run_locator(args)
     except (AuditError, OSError) as error:
         print(f"donor-split-audit: {error}", file=sys.stderr)

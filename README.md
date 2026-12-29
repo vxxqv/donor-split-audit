@@ -11,11 +11,19 @@ Find a donor shared across train and test even when the exported sample and cell
 Python 3.11 or newer. The CLI has no runtime dependencies. Install the tagged source in a virtual environment.
 
 ```sh
-git clone --branch v0.3.0 --depth 1 https://github.com/vxxqv/donor-split-audit.git
+git clone --branch v0.4.0 --depth 1 https://github.com/vxxqv/donor-split-audit.git
 cd donor-split-audit
 python -m pip install .
 donor-split-audit --version
 ```
+
+## Get a fold summary
+
+```sh
+donor-split-audit summary examples/assignments.tsv --format markdown
+```
+
+The example has one eligible fold, one incomplete fold and two blocked folds (exit 1). Omit `--format markdown` for JSON. The [review guide](docs/summary.md) shows how to post counts in CI without listing donor or fold names.
 
 ## Run the example
 

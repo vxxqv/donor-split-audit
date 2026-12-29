@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If you use this software to audit a benchmark split, cite the exact version."
 title: "Donor Split Audit"
 type: software
-version: "0.3.1"
+version: "0.4.0"
 license: MIT
-date-released: 2026-12-08
+date-released: 2026-12-30
 authors:
   - family-names: Patni
     given-names: Vivaan

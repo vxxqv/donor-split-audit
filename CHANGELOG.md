@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- Review fold status, partition coverage, crossing keys and unresolved rows using `summary` in JSON or Markdown.
+- Preserve the existing policy, crosswalk and receipt replay rules. Aggregate reports exclude fold names, identifiers and source hashes.
+
 ## 0.3.1
 
 - Export a synthetic scikit-learn example that compares row-wise and donor-grouped splits.
