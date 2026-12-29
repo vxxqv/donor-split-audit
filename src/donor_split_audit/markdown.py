@@ -3,10 +3,11 @@
 
 def render_summary(summary):
     counts = summary["fold_statuses"]
+    unit = "fold" if summary["fold_count"] == 1 else "folds"
     lines = [
         f"### Split audit / {summary['status']}",
         "",
-        f"{summary['fold_count']} folds / {counts['eligible']} eligible / "
+        f"{summary['fold_count']} {unit} / {counts['eligible']} eligible / "
         f"{counts['incomplete']} incomplete / {counts['blocked']} blocked",
         "",
         "| Partition | Folds present | Rows | Unlabelled |",
