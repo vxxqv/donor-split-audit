@@ -29,6 +29,10 @@ class SummaryCommandTest(unittest.TestCase):
         self.assertFalse(result["levels"]["donor"]["required"])
         self.assertEqual(self.invoke("missing.tsv", 2), "")
 
+    def test_fold_headings(self):
+        self.assertIn("1 fold /", self.invoke("grouped.tsv", 0, "--format", "markdown"))
+        self.assertIn("2 folds /", self.invoke("review.tsv", 1, "--format", "markdown"))
+
     def test_defaults_with_crosswalk(self):
         result = json.loads(self.invoke("cross-study-assignments.tsv", 1, "--donor-crosswalk",
                                         str(EX / "donor-crosswalk.tsv")))
