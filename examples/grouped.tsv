@@ -1,0 +1,3 @@
+fold	role	study	donor	sample	section	cell	label
+grouped	train	project-y	d1	s1	unit-a	c1	A
+grouped	test	project-y	d2	s2	unit-b	c1	B
