@@ -1,5 +1,15 @@
 # Assignment and receipt format
 
+## Aggregate summary
+
+`summary` emits JSON by default. `kind` is `split-summary` and `format_version` is 1. This export does not contain the proof needed by `verify`.
+
+- `status`, `cell_scope`, `fold_count` and `fold_statuses` describe the declared policy and outcome. Blocked takes priority over incomplete within a fold.
+- `partitions` reports rows, unlabelled rows and folds present per role. An absent validation partition contributes zero.
+- `levels` identifies required levels and counts folds with crossings, folds with unresolved rows, crossing key instances and unresolved rows. A fold may appear in both diagnostic counts. A crossing key counts once per fold even when it appears in all three roles.
+- Assignments reused in separate folds count separately. A row unresolved at multiple levels counts at each affected level. Summing across levels can double-count rows.
+- Exit 0 means eligible, 1 means blocked or incomplete and 2 indicates an input or command error.
+
 ## Literal assignments
 
 The first physical line contains the eight named fields below, in any order. Separate fields with literal tabs. The parser accepts UTF-8, an optional leading byte-order mark, and LF or CRLF. It accepts a final data line without a line ending. Each record has exactly eight fields, including any trailing empty fields. Use single-line printable values without embedded tabs. Use an empty field instead of a whitespace-only field. Other spaces and quotation marks are literal characters.
